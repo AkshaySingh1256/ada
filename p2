@@ -1,0 +1,50 @@
+# Step 1: Import the required libraries
+import pandas as pd
+import numpy as np
+# Step 2: Create the dataset file employee_data.csv (run this once)
+raw = pd.DataFrame({
+    "ID":         [1, 2, 3, 4, 5, 6, 7, 8],
+    "Name":       ["Asha", "Ravi", "Meena", "Ravi",
+                   "John", "Priya", "Amit", "Meena"],
+    "Department": ["HR", "IT", "IT", "IT", "Finance", "HR", "HR", "IT"],
+    "Age":        [25, np.nan, 28, np.nan, 30, 29, 27, 28],
+    "Salary":     [35000, 42000, np.nan, 42000, 40000, 38000, 35000, np.nan],
+    "Experience": [2, 3, 4, 3, np.nan, 5, 2, 4]
+})
+raw.to_csv("employee_data.csv", index=False)
+# Step 3: Load the dataset
+data = pd.read_csv("employee_data.csv")
+print("---- Original Dataset ----")
+print(data)
+# Step 3: Load the dataset
+data = pd.read_csv("employee_data.csv")
+print("---- Original Dataset ----")
+print(data)
+# Step 5: Identify missing values
+print("\n---- Missing Values Count ----")
+print(data.isnull().sum())
+# Step 6: Identify duplicate rows
+# ID is a unique key, so duplicates are checked on all the other columns
+cols = [c for c in data.columns if c != "ID"]
+print("\n---- Duplicate Rows (ignoring ID) ----")
+print(data[data.duplicated(subset=cols, keep=False)])
+print("Number of duplicate records:", data.duplicated(subset=cols).sum())
+# Step 7: Remove duplicate records first, so that repeated rows
+# do not distort the mean / median used for imputation
+data = data.drop_duplicates(subset=cols, keep="first").reset_index(drop=True)
+# Step 8: Handle missing values using different strategies
+data["Age"] = data["Age"].fillna(data["Age"].mean())               # mean
+data["Salary"] = data["Salary"].fillna(data["Salary"].median())    # median
+data["Experience"] = data["Experience"].fillna(
+    data["Experience"].mode()[0])       
+# mode
+# Step 9: Verify the data after cleaning
+print("\n---- Cleaned Dataset ----")
+print(data)
+print("\n---- Missing Values After Cleaning ----")
+print(data.isnull().sum())
+# Step 10: Compare with the deletion approach (dropna)
+print("\nRows left if all rows with NaN are deleted:", len(raw.dropna()))
+print("Rows kept after imputation + duplicate removal:", len(data))
+# Step 11: Save the cleaned data
+data.to_csv("employee_data_cleaned.csv", index=False)
