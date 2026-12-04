@@ -15,3 +15,17 @@ except FileNotFoundError:
 # Step 3: View the first 5 rows
 print("----- First Five Rows -----")
 print(data.head())
+# Step 4: View the last 5 rows
+print("\n----- Last Five Rows -----")
+print(data.tail())
+# Step 5: Shape of the dataset (rows, columns)
+print("\nShape of dataset:", data.shape)
+# Step 7: Structural information (data types, non-null counts, memory)
+print("\n----- Dataset Information -----")
+data.info()
+# Step 8: Statistical summary of the numeric columns
+print("\n----- Statistical Summary -----")
+print(data.describe())
+# Step 12: Class distribution of the target column
+print("\n----- Records per Species -----")
+print(data["Species"].value_counts())
