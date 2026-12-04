@@ -1,0 +1,17 @@
+# Step 1: Import the required library
+import pandas as pd
+# Step 2: Load the dataset (Iris.csv must be in the working folder)
+try:
+    data = pd.read_csv("Iris.csv")
+except FileNotFoundError:
+    # Fallback: build the same dataset from scikit-learn if the CSV is missing
+    from sklearn.datasets import load_iris
+    iris = load_iris(as_frame=True)
+    data = iris.frame.drop(columns="target")
+    data.columns = ["SepalLengthCm", "SepalWidthCm",
+                    "PetalLengthCm", "PetalWidthCm"]
+    data.insert(0, "Id", range(1, len(data) + 1))
+    data["Species"] = ["Iris-" + iris.target_names[i] for i in iris.target]
+# Step 3: View the first 5 rows
+print("----- First Five Rows -----")
+print(data.head())
