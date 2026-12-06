@@ -1,31 +1,101 @@
-# Step 1: Import the required library
-import pandas as pd
-# Step 2: Load the dataset (Iris.csv must be in the working folder)
-try:
-    data = pd.read_csv("Iris.csv")
-except FileNotFoundError:
-    # Fallback: build the same dataset from scikit-learn if the CSV is missing
-    from sklearn.datasets import load_iris
-    iris = load_iris(as_frame=True)
-    data = iris.frame.drop(columns="target")
-    data.columns = ["SepalLengthCm", "SepalWidthCm",
-                    "PetalLengthCm", "PetalWidthCm"]
-    data.insert(0, "Id", range(1, len(data) + 1))
-    data["Species"] = ["Iris-" + iris.target_names[i] for i in iris.target]
-# Step 3: View the first 5 rows
-print("----- First Five Rows -----")
-print(data.head())
-# Step 4: View the last 5 rows
-print("\n----- Last Five Rows -----")
-print(data.tail())
-# Step 5: Shape of the dataset (rows, columns)
-print("\nShape of dataset:", data.shape)
-# Step 7: Structural information (data types, non-null counts, memory)
-print("\n----- Dataset Information -----")
-data.info()
-# Step 8: Statistical summary of the numeric columns
-print("\n----- Statistical Summary -----")
-print(data.describe())
-# Step 12: Class distribution of the target column
-print("\n----- Records per Species -----")
-print(data["Species"].value_counts())
+import heapq
+
+
+class Node:
+    def __init__(self, name, heuristic):
+        self.name = name
+        self.heuristic = heuristic
+        self.neighbors = {}
+
+    def add_neighbor(self, neighbor, cost):
+        self.neighbors[neighbor] = cost
+
+
+class AStar:
+    def __init__(self):
+        self.nodes = {}
+
+    def add_node(self, name, heuristic):
+        self.nodes[name] = Node(name, heuristic)
+
+    def add_edge(self, from_node, to_node, cost):
+        self.nodes[from_node].add_neighbor(
+            self.nodes[to_node], cost
+        )
+
+    def search(self, start, goal):
+        start_node = self.nodes[start]
+        goal_node = self.nodes[goal]
+
+        open_list = []
+        heapq.heappush(
+            open_list,
+            (start_node.heuristic, 0, start_node)
+        )
+
+        g_cost = {
+            node: float("inf")
+            for node in self.nodes.values()
+        }
+        g_cost[start_node] = 0
+
+        parent = {start_node: None}
+
+        while open_list:
+            f, current_g, current = heapq.heappop(open_list)
+
+            if current == goal_node:
+                path = []
+
+                while current:
+                    path.append(current.name)
+                    current = parent[current]
+
+                path.reverse()
+                return path, current_g
+
+            for neighbor, cost in current.neighbors.items():
+                new_g = current_g + cost
+
+                if new_g < g_cost[neighbor]:
+                    g_cost[neighbor] = new_g
+
+                    f_cost = new_g + neighbor.heuristic
+
+                    heapq.heappush(
+                        open_list,
+                        (f_cost, new_g, neighbor)
+                    )
+
+                    parent[neighbor] = current
+
+        return None, float("inf")
+
+
+# ---------------- Driver Code ----------------
+
+graph = AStar()
+
+# Add nodes with heuristic values
+graph.add_node("A", 7)
+graph.add_node("B", 6)
+graph.add_node("C", 2)
+graph.add_node("D", 1)
+graph.add_node("E", 1)
+graph.add_node("F", 0)
+
+# Add edges
+graph.add_edge("A", "B", 1)
+graph.add_edge("A", "C", 4)
+graph.add_edge("B", "D", 3)
+graph.add_edge("B", "E", 5)
+graph.add_edge("C", "F", 2)
+graph.add_edge("D", "F", 1)
+graph.add_edge("D", "E", 1)
+graph.add_edge("E", "F", 2)
+
+# Find shortest path
+path, cost = graph.search("A", "F")
+
+print("Shortest Path:", " -> ".join(path))
+print("Total Cost:", cost)
