@@ -1,50 +1,202 @@
-# Step 1: Import the required libraries
-import pandas as pd
-import numpy as np
-# Step 2: Create the dataset file employee_data.csv (run this once)
-raw = pd.DataFrame({
-    "ID":         [1, 2, 3, 4, 5, 6, 7, 8],
-    "Name":       ["Asha", "Ravi", "Meena", "Ravi",
-                   "John", "Priya", "Amit", "Meena"],
-    "Department": ["HR", "IT", "IT", "IT", "Finance", "HR", "HR", "IT"],
-    "Age":        [25, np.nan, 28, np.nan, 30, 29, 27, 28],
-    "Salary":     [35000, 42000, np.nan, 42000, 40000, 38000, 35000, np.nan],
-    "Experience": [2, 3, 4, 3, np.nan, 5, 2, 4]
-})
-raw.to_csv("employee_data.csv", index=False)
-# Step 3: Load the dataset
-data = pd.read_csv("employee_data.csv")
-print("---- Original Dataset ----")
-print(data)
-# Step 3: Load the dataset
-data = pd.read_csv("employee_data.csv")
-print("---- Original Dataset ----")
-print(data)
-# Step 5: Identify missing values
-print("\n---- Missing Values Count ----")
-print(data.isnull().sum())
-# Step 6: Identify duplicate rows
-# ID is a unique key, so duplicates are checked on all the other columns
-cols = [c for c in data.columns if c != "ID"]
-print("\n---- Duplicate Rows (ignoring ID) ----")
-print(data[data.duplicated(subset=cols, keep=False)])
-print("Number of duplicate records:", data.duplicated(subset=cols).sum())
-# Step 7: Remove duplicate records first, so that repeated rows
-# do not distort the mean / median used for imputation
-data = data.drop_duplicates(subset=cols, keep="first").reset_index(drop=True)
-# Step 8: Handle missing values using different strategies
-data["Age"] = data["Age"].fillna(data["Age"].mean())               # mean
-data["Salary"] = data["Salary"].fillna(data["Salary"].median())    # median
-data["Experience"] = data["Experience"].fillna(
-    data["Experience"].mode()[0])       
-# mode
-# Step 9: Verify the data after cleaning
-print("\n---- Cleaned Dataset ----")
-print(data)
-print("\n---- Missing Values After Cleaning ----")
-print(data.isnull().sum())
-# Step 10: Compare with the deletion approach (dropna)
-print("\nRows left if all rows with NaN are deleted:", len(raw.dropna()))
-print("Rows kept after imputation + duplicate removal:", len(data))
-# Step 11: Save the cleaned data
-data.to_csv("employee_data_cleaned.csv", index=False)
+class TicTacToe:
+
+    def __init__(self):
+        self.board = [' '] * 9
+        self.human = 'O'
+        self.computer = 'X'
+
+    # Display the board
+    def display_board(self):
+        print()
+        print(self.board[0] + " | " + self.board[1] + " | " + self.board[2])
+        print("--+---+--")
+        print(self.board[3] + " | " + self.board[4] + " | " + self.board[5])
+        print("--+---+--")
+        print(self.board[6] + " | " + self.board[7] + " | " + self.board[8])
+        print()
+
+    # Check whether a player has won
+    def is_winner(self, player):
+
+        winning_positions = [
+            (0, 1, 2),
+            (3, 4, 5),
+            (6, 7, 8),
+            (0, 3, 6),
+            (1, 4, 7),
+            (2, 5, 8),
+            (0, 4, 8),
+            (2, 4, 6)
+        ]
+
+        for a, b, c in winning_positions:
+            if (self.board[a] == player and
+                    self.board[b] == player and
+                    self.board[c] == player):
+                return True
+
+        return False
+
+    # Check whether the board is full
+    def is_draw(self):
+        return ' ' not in self.board
+
+    # Minimax with Alpha-Beta Pruning
+    def minimax(self, depth, maximizing, alpha, beta):
+
+        if self.is_winner(self.computer):
+            return 10 - depth
+
+        if self.is_winner(self.human):
+            return depth - 10
+
+        if self.is_draw():
+            return 0
+
+        if maximizing:
+            best_score = -float('inf')
+
+            for i in range(9):
+                if self.board[i] == ' ':
+
+                    self.board[i] = self.computer
+
+                    score = self.minimax(
+                        depth + 1,
+                        False,
+                        alpha,
+                        beta
+                    )
+
+                    self.board[i] = ' '
+
+                    best_score = max(best_score, score)
+                    alpha = max(alpha, best_score)
+
+                    # Alpha-Beta Pruning
+                    if beta <= alpha:
+                        break
+
+            return best_score
+
+        else:
+            best_score = float('inf')
+
+            for i in range(9):
+                if self.board[i] == ' ':
+
+                    self.board[i] = self.human
+
+                    score = self.minimax(
+                        depth + 1,
+                        True,
+                        alpha,
+                        beta
+                    )
+
+                    self.board[i] = ' '
+
+                    best_score = min(best_score, score)
+                    beta = min(beta, best_score)
+
+                    # Alpha-Beta Pruning
+                    if beta <= alpha:
+                        break
+
+            return best_score
+
+    # Find the best move for computer
+    def best_move(self):
+
+        best_score = -float('inf')
+        move = -1
+
+        for i in range(9):
+            if self.board[i] == ' ':
+
+                self.board[i] = self.computer
+
+                score = self.minimax(
+                    0,
+                    False,
+                    -float('inf'),
+                    float('inf')
+                )
+
+                self.board[i] = ' '
+
+                if score > best_score:
+                    best_score = score
+                    move = i
+
+        return move
+
+    # Human move
+    def human_move(self):
+
+        while True:
+            try:
+                position = int(
+                    input("Enter your position (1-9): ")
+                ) - 1
+
+                if position < 0 or position > 8:
+                    print("Enter a number between 1 and 9.")
+                    continue
+
+                if self.board[position] != ' ':
+                    print("Position already occupied.")
+                    continue
+
+                self.board[position] = self.human
+                break
+
+            except ValueError:
+                print("Please enter a valid number.")
+
+    # Start the game
+    def play(self):
+
+        print("TIC-TAC-TOE")
+        print("You = O")
+        print("Computer = X")
+
+        while True:
+
+            self.display_board()
+
+            # Human turn
+            self.human_move()
+
+            if self.is_winner(self.human):
+                self.display_board()
+                print("You Win!")
+                break
+
+            if self.is_draw():
+                self.display_board()
+                print("It's a Draw!")
+                break
+
+            # Computer turn
+            print("Computer is thinking...")
+
+            move = self.best_move()
+            self.board[move] = self.computer
+
+            if self.is_winner(self.computer):
+                self.display_board()
+                print("Computer Wins!")
+                break
+
+            if self.is_draw():
+                self.display_board()
+                print("It's a Draw!")
+                break
+
+
+# Create object
+game = TicTacToe()
+
+# Start game
+game.play()
