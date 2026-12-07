@@ -1,101 +1,41 @@
-import heapq
+import numpy as np
+import matplotlib.pyplot as plt
+import cv2
+ 
+path = r"C:\Users\AkshaySingh\Downloads\cat.jpg"
+img = cv2.imread(path, 1)
+ 
+plt.subplot(1, 4, 1)
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.title("Original RGB")
+ 
+blue, green, red = cv2.split(img)
+plt.subplot(1, 4, 2)
+plt.imshow(blue, cmap="gray")
+plt.title("Blue Channel")
+ 
+plt.subplot(1, 4, 3)
+plt.imshow(green, cmap="gray")
+plt.title("Green Channel")
+ 
+plt.subplot(1, 4, 4)
+plt.imshow(red, cmap="gray")
+plt.title("Red Channel")
+ 
+plt.tight_layout()
+plt.show()
 
-
-class Node:
-    def __init__(self, name, heuristic):
-        self.name = name
-        self.heuristic = heuristic
-        self.neighbors = {}
-
-    def add_neighbor(self, neighbor, cost):
-        self.neighbors[neighbor] = cost
-
-
-class AStar:
-    def __init__(self):
-        self.nodes = {}
-
-    def add_node(self, name, heuristic):
-        self.nodes[name] = Node(name, heuristic)
-
-    def add_edge(self, from_node, to_node, cost):
-        self.nodes[from_node].add_neighbor(
-            self.nodes[to_node], cost
-        )
-
-    def search(self, start, goal):
-        start_node = self.nodes[start]
-        goal_node = self.nodes[goal]
-
-        open_list = []
-        heapq.heappush(
-            open_list,
-            (start_node.heuristic, 0, start_node)
-        )
-
-        g_cost = {
-            node: float("inf")
-            for node in self.nodes.values()
-        }
-        g_cost[start_node] = 0
-
-        parent = {start_node: None}
-
-        while open_list:
-            f, current_g, current = heapq.heappop(open_list)
-
-            if current == goal_node:
-                path = []
-
-                while current:
-                    path.append(current.name)
-                    current = parent[current]
-
-                path.reverse()
-                return path, current_g
-
-            for neighbor, cost in current.neighbors.items():
-                new_g = current_g + cost
-
-                if new_g < g_cost[neighbor]:
-                    g_cost[neighbor] = new_g
-
-                    f_cost = new_g + neighbor.heuristic
-
-                    heapq.heappush(
-                        open_list,
-                        (f_cost, new_g, neighbor)
-                    )
-
-                    parent[neighbor] = current
-
-        return None, float("inf")
-
-
-# ---------------- Driver Code ----------------
-
-graph = AStar()
-
-# Add nodes with heuristic values
-graph.add_node("A", 7)
-graph.add_node("B", 6)
-graph.add_node("C", 2)
-graph.add_node("D", 1)
-graph.add_node("E", 1)
-graph.add_node("F", 0)
-
-# Add edges
-graph.add_edge("A", "B", 1)
-graph.add_edge("A", "C", 4)
-graph.add_edge("B", "D", 3)
-graph.add_edge("B", "E", 5)
-graph.add_edge("C", "F", 2)
-graph.add_edge("D", "F", 1)
-graph.add_edge("D", "E", 1)
-graph.add_edge("E", "F", 2)
-
-# Find shortest path
-path, cost = graph.search("A", "F")
-
-print("Shortest Path:", " -> ".join(path))
-print("Total Cost:", cost)
+merging color channel
+import numpy as np
+import matplotlib.pyplot as plt
+import cv2
+ 
+path = r"garden_cat.jpg"
+img = cv2.imread(path)
+blue, green, red = cv2.split(img)
+ 
+print("\nBlue, Green, Red Channel Merged Image")
+img_merge = cv2.merge([blue, green, red])
+img_rgb = cv2.cvtColor(img_merge, cv2.COLOR_BGR2RGB)
+plt.imshow(img_rgb)
+plt.show()
