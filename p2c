@@ -1,0 +1,39 @@
+states_ab = 0
+def alphabeta(board, depth, alpha, beta, is_max):
+    global states_ab
+    states_ab += 1
+    if depth == 0:
+        return evaluate(board), None
+    moves = get_moves(board, is_max)
+    if not moves:
+        return evaluate(board), None
+    best_move = None
+    if is_max:
+        val = float("-inf")
+        for r1, c1, r2, c2 in moves:
+            cap = board[r2][c2]
+            board[r2][c2], board[r1][c1] = board[r1][c1], "."
+            child_val, _ = alphabeta(board, depth - 1, alpha, beta, False)
+            board[r1][c1], board[r2][c2] = board[r2][c2], cap
+            if child_val > val:
+                val, best_move = child_val, (r1, c1, r2, c2)
+            alpha = max(alpha, val)
+            if alpha >= beta:
+                break
+        return val, best_move
+    else:
+        val = float("inf")
+        for r1, c1, r2, c2 in moves:
+            cap = board[r2][c2]
+            board[r2][c2], board[r1][c1] = board[r1][c1], "."
+            child_val, _ = alphabeta(board, depth - 1, alpha, beta, True)
+            board[r1][c1], board[r2][c2] = board[r2][c2], cap
+            if child_val < val:
+                val, best_move = child_val, (r1, c1, r2, c2)
+            beta = min(beta, val)
+            if alpha >= beta:
+                break
+        return val, best_move
+ 
+score_ab, move_ab = alphabeta(chess_board, 4, float("-inf"), float("inf"), True)
+print("Best Move:", move_ab, "| Score:", score_ab, "| States:", states_ab)
