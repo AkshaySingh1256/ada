@@ -1,60 +1,64 @@
-def evaluate(board):
-    weights = {"K": 100, "P": 10, "k": -100, "p": -10}
-    score = sum(weights.get(piece, 0) for row in board for piece in row)
-    for c in range(4):
-        if board[0][c] == "P": score += 80   # White pawn promotion
-        if board[3][c] == "p": score -= 80   # Black pawn promotion
-    return score
+cv2.bitwise_and(img1, img2) – Pixel-wise AND.
+import cv2
+import matplotlib.pyplot as plt
  
-def get_moves(board, is_white):
-    moves = []
-    pawn, step = ("P", -1) if is_white else ("p", 1)
-    king = "K" if is_white else "k"
-    enemies = ("k", "p") if is_white else ("K", "P")
-    for r in range(4):
-        for c in range(4):
-            if board[r][c] == pawn:
-                nr = r + step
-                if 0 <= nr < 4 and board[nr][c] == ".":
-                    moves.append((r, c, nr, c))
-                for dc in (-1, 1):
-                    nc = c + dc
-                    if 0 <= nr < 4 and 0 <= nc < 4 and board[nr][nc] in enemies:
-                        moves.append((r, c, nr, nc))
-            elif board[r][c] == king:
-                for dr in (-1, 0, 1):
-                    for dc in (-1, 0, 1):
-                        if dr == 0 and dc == 0: continue
-                        nr, nc = r + dr, c + dc
-                        if 0 <= nr < 4 and 0 <= nc < 4 and board[nr][nc] not in (("K","P") if is_white else ("k","p")):
-                            moves.append((r, c, nr, nc))
-    return moves
+img1 = cv2.imread("garden_cat.jpg", 1)
+img2 = cv2.imread("garden_cat_variant.jpg", 1)
+target_size = (800, 800)
+img1_resized = cv2.resize(img1, target_size)
+img2_resized = cv2.resize(img2, target_size)
  
-states_minimax = 0
-def minimax(board, depth, is_max):
-    global states_minimax
-    states_minimax += 1
-    if depth == 0:
-        return evaluate(board), None
-    moves = get_moves(board, is_max)
-    if not moves:
-        return evaluate(board), None
-    best_move = None
-    best_val = float("-inf") if is_max else float("inf")
-    for r1, c1, r2, c2 in moves:
-        captured = board[r2][c2]
-        board[r2][c2], board[r1][c1] = board[r1][c1], "."
-        val, _ = minimax(board, depth - 1, not is_max)
-        board[r1][c1], board[r2][c2] = board[r2][c2], captured
-        if (is_max and val > best_val) or (not is_max and val < best_val):
-            best_val, best_move = val, (r1, c1, r2, c2)
-    return best_val, best_move
+imgand = cv2.bitwise_and(img1_resized, img2_resized)
+plt.imshow(cv2.cvtColor(imgand, cv2.COLOR_BGR2RGB))
+plt.title("Bitwise AND")
+plt.axis("off")
+plt.show()
+Output:
  
-chess_board = [
-    [".", "k", "p", "."],
-    [".", ".", "P", "."],
-    [".", "P", ".", "."],
-    ["K", ".", ".", "."]
-]
-score, move = minimax(chess_board, 4, True)
-print("Best Move:", move, "| Score:", score, "| States:", states_minimax)
+cv2.bitwise_or(img1, img2) – Pixel-wise OR.
+import cv2
+import matplotlib.pyplot as plt
+ 
+img1 = cv2.imread("garden_cat.jpg", 1)
+img2 = cv2.imread("garden_cat_variant.jpg", 1)
+target_size = (800, 800)
+img1_resized = cv2.resize(img1, target_size)
+img2_resized = cv2.resize(img2, target_size)
+ 
+imgor = cv2.bitwise_or(img1_resized, img2_resized)
+plt.imshow(cv2.cvtColor(imgor, cv2.COLOR_BGR2RGB))
+plt.title("Bitwise OR")
+plt.show()
+Output:
+ 
+cv2.bitwise_xor(img1, img2) – Pixel-wise XOR.
+import cv2
+import matplotlib.pyplot as plt
+ 
+img1 = cv2.imread("garden_cat.jpg", 1)
+img2 = cv2.imread("garden_cat_variant.jpg", 1)
+target_size = (800, 800)
+img1_resized = cv2.resize(img1, target_size)
+img2_resized = cv2.resize(img2, target_size)
+ 
+imgxor = cv2.bitwise_xor(img1_resized, img2_resized)
+plt.imshow(cv2.cvtColor(imgxor, cv2.COLOR_BGR2RGB))
+plt.title("Bitwise XOR")
+plt.show()
+Output:
+ 
+cv2.bitwise_not(img) – Inverts bits (like negative image).
+import cv2
+import matplotlib.pyplot as plt
+ 
+img = cv2.imread("garden_cat.jpg", 1)
+imgnot = cv2.bitwise_not(img)
+ 
+plt.imshow(cv2.cvtColor(imgnot, cv2.COLOR_BGR2RGB))
+plt.title("Bitwise NOT")
+plt.axis("off")
+plt.show()
+Output:
+ 
+
+ 
