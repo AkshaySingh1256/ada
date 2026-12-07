@@ -1,60 +1,59 @@
-# Step 1: Import the required libraries
-import pandas as pd
-import nltk
-from nltk.corpus import stopwords
-from nltk.stem import PorterStemmer
-import seaborn as sns
-import matplotlib.pyplot as plt
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.model_selection import train_test_split
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.metrics import accuracy_score, confusion_matrix
-from sklearn.metrics import classification_report
-# Step 2: Load the preprocessed data saved in Practical No. 9
-df = pd.read_csv("movie_reviews_cleaned.csv")
-print(df[["Cleaned_Review", "Sentiment"]].head())
-# Step 3: Feature extraction using TF-IDF
-vectorizer = TfidfVectorizer()
-X = vectorizer.fit_transform(df["Cleaned_Review"])
-# Step 4: Encode the sentiment labels
-label_map = {"Negative": 0, "Neutral": 1, "Positive": 2}
-y = df["Sentiment"].map(label_map)
-# Step 5: Split the data (70% training, 30% testing)
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.3, random_state=42, stratify=y)
-    # Step 6: Train the Multinomial Naive Bayes model
-model = MultinomialNB()
-model.fit(X_train, y_train)
-# Step 7: Prediction on the test data
-y_pred = model.predict(X_test)
-# Step 8: Evaluation - accuracy and classification report
-names = ["Negative", "Neutral", "Positive"]
-print("Accuracy:", round(accuracy_score(y_test, y_pred), 4))
-print("\nClassification Report:\n",
-      classification_report(y_test, y_pred, labels=[0, 1, 2],
-                            target_names=names, zero_division=0))
-                            # Step 9: Confusion matrix
-cm = confusion_matrix(y_test, y_pred, labels=[0, 1, 2])
-plt.figure(figsize=(5, 4))
-sns.heatmap(cm, annot=True, fmt='d', cmap='coolwarm',
-            xticklabels=['Neg', 'Neu', 'Pos'],
-            yticklabels=['Neg', 'Neu', 'Pos'])
-plt.xlabel("Predicted")
-plt.ylabel("Actual")
-plt.title("Confusion Matrix for Sentiment Model")
-plt.show()
-# Step 10: Predict the sentiment of a new review
-stemmer = PorterStemmer()
-stop_words = set(stopwords.words('english')) - {"not", "no", "nor"}
+import cv2
+import time
+from google.colab.patches import cv2_imshow
+ 
+# Load video (or GIF)
+cap = cv2.VideoCapture('garden_cat_video.avi')
+ 
+if not cap.isOpened():
+    print("Error opening video file.")
+else:
+    print("Video loaded successfully!")
+ 
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        print("End of video reached.")
+        break
+    cv2_imshow(frame)
+    time.sleep(0.1)
+ 
+cap.release()
+cv2.destroyAllWindows()
+Output:
+ 
+2) Flipping and Writing Video Frames — Code:
+import cv2
+from google.colab.patches import cv2_imshow
+ 
+capture = cv2.VideoCapture('garden_cat_video.avi')
+ 
+if not capture.isOpened():
+    print("Error opening video file.")
+else:
+    frame_width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+    frame_height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    fps = capture.get(cv2.CAP_PROP_FPS)
+    print(f"Image frame width: {frame_width}")
+    print(f"Image frame height: {frame_height}")
+    print(f"Frame rate: {fps:.2f}")
+ 
+    fourcc = cv2.VideoWriter_fourcc(*'XVID')
+    out = cv2.VideoWriter('/content/output.mp4', fourcc, 20.0, (frame_width, frame_height))
+ 
+    while True:
+        ret, frame = capture.read()
+        if not ret:
+            print("End of video reached.")
+            break
+        flipped_frame = cv2.flip(frame, 0)
+        out.write(flipped_frame)
+ 
+    capture.release()
+    out.release()
+    cv2_imshow(flipped_frame)
+    print("Video processing complete. Output saved as 'output.mp4'.")
+Output:
+ 
 
-def preprocess_text(text):
-    words = nltk.word_tokenize(text.lower())
-    words = [stemmer.stem(w) for w in words
-             if w.isalpha() and w not in stop_words]
-    return " ".join(words)
-
-new_review = "What a fantastic and brilliant movie!"
-vec = vectorizer.transform([preprocess_text(new_review)])
-pred = model.predict(vec)[0]
-print("\nNew review :", new_review)
-print("Predicted  :", names[pred])
+ 
