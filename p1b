@@ -1,0 +1,40 @@
+import heapq
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+ 
+N, START, GOAL = 15, (1, 1), (13, 13)
+WALLS = {
+    (0,5),(1,5),(2,5),(3,5),(4,5),(5,5),(5,2),(5,3),(5,4),
+    (8,1),(8,2),(8,3),(8,4),(8,5),(8,6),(8,7),
+    (3,9),(4,9),(5,9),(6,9),(7,9),(8,9),(9,9),(10,9),
+    (10,10),(10,11),(10,12),(12,5),(13,5),(14,5)
+}
+ 
+def manhattan(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+ 
+def navigate_warehouse():
+    pq = [(manhattan(START, GOAL), 0, START)]
+    came_from, g_cost, visited, path = {}, {START: 0}, set(), []
+    while pq:
+        _, g, cur = heapq.heappop(pq)
+        if cur in visited:
+            continue
+        visited.add(cur)
+        if cur == GOAL:
+            while cur in came_from:
+                path.append(cur)
+                cur = came_from[cur]
+            return [START] + path[::-1], visited
+        for dr, dc in [(1,0), (-1,0), (0,1), (0,-1)]:
+            nxt = (cur[0] + dr, cur[1] + dc)
+            if 0 <= nxt[0] < N and 0 <= nxt[1] < N and nxt not in WALLS:
+                ng = g + 1
+                if ng < g_cost.get(nxt, float("inf")):
+                    g_cost[nxt] = ng
+                    came_from[nxt] = cur
+                    heapq.heappush(pq, (ng + manhattan(nxt, GOAL), ng, nxt))
+    return [], visited
+ 
+path, visited = navigate_warehouse()
+print(f"Warehouse Path Length: {len(path)-1} steps | Cells Explored: {len(visited)}")
