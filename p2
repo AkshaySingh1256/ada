@@ -1,202 +1,65 @@
-class TicTacToe:
-
-    def __init__(self):
-        self.board = [' '] * 9
-        self.human = 'O'
-        self.computer = 'X'
-
-    # Display the board
-    def display_board(self):
-        print()
-        print(self.board[0] + " | " + self.board[1] + " | " + self.board[2])
-        print("--+---+--")
-        print(self.board[3] + " | " + self.board[4] + " | " + self.board[5])
-        print("--+---+--")
-        print(self.board[6] + " | " + self.board[7] + " | " + self.board[8])
-        print()
-
-    # Check whether a player has won
-    def is_winner(self, player):
-
-        winning_positions = [
-            (0, 1, 2),
-            (3, 4, 5),
-            (6, 7, 8),
-            (0, 3, 6),
-            (1, 4, 7),
-            (2, 5, 8),
-            (0, 4, 8),
-            (2, 4, 6)
-        ]
-
-        for a, b, c in winning_positions:
-            if (self.board[a] == player and
-                    self.board[b] == player and
-                    self.board[c] == player):
-                return True
-
-        return False
-
-    # Check whether the board is full
-    def is_draw(self):
-        return ' ' not in self.board
-
-    # Minimax with Alpha-Beta Pruning
-    def minimax(self, depth, maximizing, alpha, beta):
-
-        if self.is_winner(self.computer):
-            return 10 - depth
-
-        if self.is_winner(self.human):
-            return depth - 10
-
-        if self.is_draw():
-            return 0
-
-        if maximizing:
-            best_score = -float('inf')
-
-            for i in range(9):
-                if self.board[i] == ' ':
-
-                    self.board[i] = self.computer
-
-                    score = self.minimax(
-                        depth + 1,
-                        False,
-                        alpha,
-                        beta
-                    )
-
-                    self.board[i] = ' '
-
-                    best_score = max(best_score, score)
-                    alpha = max(alpha, best_score)
-
-                    # Alpha-Beta Pruning
-                    if beta <= alpha:
-                        break
-
-            return best_score
-
-        else:
-            best_score = float('inf')
-
-            for i in range(9):
-                if self.board[i] == ' ':
-
-                    self.board[i] = self.human
-
-                    score = self.minimax(
-                        depth + 1,
-                        True,
-                        alpha,
-                        beta
-                    )
-
-                    self.board[i] = ' '
-
-                    best_score = min(best_score, score)
-                    beta = min(beta, best_score)
-
-                    # Alpha-Beta Pruning
-                    if beta <= alpha:
-                        break
-
-            return best_score
-
-    # Find the best move for computer
-    def best_move(self):
-
-        best_score = -float('inf')
-        move = -1
-
-        for i in range(9):
-            if self.board[i] == ' ':
-
-                self.board[i] = self.computer
-
-                score = self.minimax(
-                    0,
-                    False,
-                    -float('inf'),
-                    float('inf')
-                )
-
-                self.board[i] = ' '
-
-                if score > best_score:
-                    best_score = score
-                    move = i
-
-        return move
-
-    # Human move
-    def human_move(self):
-
-        while True:
-            try:
-                position = int(
-                    input("Enter your position (1-9): ")
-                ) - 1
-
-                if position < 0 or position > 8:
-                    print("Enter a number between 1 and 9.")
-                    continue
-
-                if self.board[position] != ' ':
-                    print("Position already occupied.")
-                    continue
-
-                self.board[position] = self.human
-                break
-
-            except ValueError:
-                print("Please enter a valid number.")
-
-    # Start the game
-    def play(self):
-
-        print("TIC-TAC-TOE")
-        print("You = O")
-        print("Computer = X")
-
-        while True:
-
-            self.display_board()
-
-            # Human turn
-            self.human_move()
-
-            if self.is_winner(self.human):
-                self.display_board()
-                print("You Win!")
-                break
-
-            if self.is_draw():
-                self.display_board()
-                print("It's a Draw!")
-                break
-
-            # Computer turn
-            print("Computer is thinking...")
-
-            move = self.best_move()
-            self.board[move] = self.computer
-
-            if self.is_winner(self.computer):
-                self.display_board()
-                print("Computer Wins!")
-                break
-
-            if self.is_draw():
-                self.display_board()
-                print("It's a Draw!")
-                break
-
-
-# Create object
-game = TicTacToe()
-
-# Start game
-game.play()
+import cv2
+import matplotlib.pyplot as plt
+ 
+img1 = cv2.imread("garden_cat.jpg", 1)
+img2 = cv2.imread("garden_cat_variant.jpg", 1)
+img2 = cv2.resize(img2, img1.shape[1::-1])
+ 
+a = cv2.add(img1, img2)
+plt.figure(figsize=(5, 5))
+plt.imshow(cv2.cvtColor(a, cv2.COLOR_BGR2RGB))
+plt.title("Merged Image (Addition)")
+plt.axis("off")
+plt.show()
+Output:
+ 
+Subtraction: cv2.subtract(img1, img2) subtracts pixel values.
+import cv2
+import matplotlib.pyplot as plt
+ 
+img1 = cv2.imread("garden_cat.jpg", 1)
+img2 = cv2.imread("garden_cat_variant.jpg", 1)
+img2 = cv2.resize(img2, img1.shape[1::-1])
+ 
+a = cv2.subtract(img1, img2)
+a_rgb = cv2.cvtColor(a, cv2.COLOR_BGR2RGB)
+plt.figure(figsize=(5, 5))
+plt.imshow(a_rgb)
+plt.title("Subtracted Image")
+plt.axis("off")
+plt.show()
+Output:
+ 
+Multiplication: Element-wise multiplication can be done with cv2.multiply() or NumPy (img1 * img2).
+import cv2
+import matplotlib.pyplot as plt
+ 
+img1 = cv2.imread("garden_cat.jpg", 1)
+a_bgr = cv2.multiply(img1, 2)
+a_rgb = cv2.cvtColor(a_bgr, cv2.COLOR_BGR2RGB)
+ 
+plt.figure(figsize=(5, 5))
+plt.imshow(a_rgb)
+plt.title("Multiply Arithmetic Operation")
+plt.axis("off")
+plt.show()
+Output:
+ 
+Division: cv2.divide(img1, img2) divides pixel values.
+import cv2
+import matplotlib.pyplot as plt
+ 
+img1 = cv2.imread("garden_cat.jpg", 1)
+img2 = cv2.imread("garden_cat_variant.jpg", 1)
+width, height = img1.shape[1], img1.shape[0]
+img2 = cv2.resize(img2, (width, height))
+ 
+division_bgr = cv2.divide(img1, img2)
+visible_bgr = cv2.multiply(division_bgr, 100)
+a_rgb = cv2.cvtColor(visible_bgr, cv2.COLOR_BGR2RGB)
+ 
+plt.figure(figsize=(5, 5))
+plt.imshow(a_rgb)
+plt.title("Division")
+plt.axis("off")
+plt.show()
