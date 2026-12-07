@@ -1,0 +1,55 @@
+# Matrix of 1D array
+import numpy as np
+a = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+print("1D array:", a)
+ 
+# Slicing of 1D array
+print("slicing of 1D array:", a[4])
+ 
+# Matrix of 2D array
+a2 = np.array([[1, 2, 3, 4, 5, 6, 7, 8],
+               [11, 12, 13, 14, 15, 16, 17, 18],
+               [21, 22, 23, 24, 25, 26, 27, 28],
+               [31, 32, 33, 34, 35, 36, 37, 38]])
+print("2D array:", a2)
+ 
+# Slicing of 2D array
+print("slicing of 2D array:", a2[2])
+# First element, list of 8 elements
+a3 = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+a3[0]
+ 
+# Second element, list of 8 elements
+a3 = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+a3[1]
+ 
+# Third element, list of 8 elements
+a3 = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+a3[2]
+ 
+# Fourth element, list of 8 elements
+a3 = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+a3[3]
+ 
+# Print all rows and columns (all elements)
+a4 = np.array([12, 223, 45, 68, 5, 6, 7, 8])
+a4[::]
+ 
+# Print all columns from row 1 onwards
+a2 = np.array([[1,2,3,4,5,6,7,8],[11,12,13,14,15,16,17,18],[21,22,23,24,25,26,27,28],[31,32,33,34,35,36,37,38]])
+a2[1:]
+ 
+# All rows from col 1 to 3
+a2 = np.array([[1,2,3,4,5,6,7,8],[11,12,13,14,15,16,17,18],[21,22,23,24,25,26,27,28],[31,32,33,34,35,36,37,38]])
+a2[:, 1:4]
+ 
+# Row 1 to 3 and col 1 to 3
+a2 = np.array([[1,2,3,4,5,6,7,8],[11,12,13,14,15,16,17,18],[21,22,23,24,25,26,27,28],[31,32,33,34,35,36,37,38]])
+a2[1:4, 1:4]
+ 
+# Print element at index 3 from row 1
+a2 = np.array([[1,2,3,4,5,6,7,8],[11,12,13,14,15,16,17,18],[21,22,23,24,25,26,27,28],[31,32,33,34,35,36,37,38]])
+a2[1, 3]
+ 
+
+ 
