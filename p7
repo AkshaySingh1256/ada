@@ -1,0 +1,39 @@
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+# 1. Read the image in grayscale
+img = cv2.imread("garden_cat.jpg", cv2.IMREAD_GRAYSCALE)
+if img is None:
+    raise FileNotFoundError("Image not found! Please check the file 'garden_cat.jpg'.")
+ 
+# 2. Apply Otsu thresholding
+_, binr = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+ 
+# 3. Define the kernel and invert binary image
+kernel = np.ones((5, 5), np.uint8)
+invert = cv2.bitwise_not(binr)
+ 
+# 4. Perform morphological operations
+erosion = cv2.erode(invert, kernel, iterations=1)
+dilation = cv2.dilate(invert, kernel, iterations=1)
+opening = cv2.morphologyEx(binr, cv2.MORPH_OPEN, kernel, iterations=1)
+closing = cv2.morphologyEx(binr, cv2.MORPH_CLOSE, kernel, iterations=1)
+invert_gradient = cv2.morphologyEx(invert, cv2.MORPH_GRADIENT, kernel)
+binr_tophat = cv2.morphologyEx(binr, cv2.MORPH_TOPHAT, kernel)
+invert_blackhat = cv2.morphologyEx(invert, cv2.MORPH_BLACKHAT, kernel)
+ 
+# 5. Display all results
+titles = ["Original", "Erosion", "Dilation", "Opening",
+          "Closing", "Invert Gradient", "Top Hat", "Invert Black Hat"]
+images = [img, erosion, dilation, opening,
+          closing, invert_gradient, binr_tophat, invert_blackhat]
+ 
+plt.figure(figsize=(15, 8))
+for i in range(len(images)):
+    plt.subplot(2, 4, i + 1)
+    plt.imshow(images[i], cmap="gray")
+    plt.title(titles[i])
+    plt.axis("off")
+plt.tight_layout()
+plt.show()
