@@ -1,0 +1,60 @@
+def evaluate(board):
+    weights = {"K": 100, "P": 10, "k": -100, "p": -10}
+    score = sum(weights.get(piece, 0) for row in board for piece in row)
+    for c in range(4):
+        if board[0][c] == "P": score += 80   # White pawn promotion
+        if board[3][c] == "p": score -= 80   # Black pawn promotion
+    return score
+ 
+def get_moves(board, is_white):
+    moves = []
+    pawn, step = ("P", -1) if is_white else ("p", 1)
+    king = "K" if is_white else "k"
+    enemies = ("k", "p") if is_white else ("K", "P")
+    for r in range(4):
+        for c in range(4):
+            if board[r][c] == pawn:
+                nr = r + step
+                if 0 <= nr < 4 and board[nr][c] == ".":
+                    moves.append((r, c, nr, c))
+                for dc in (-1, 1):
+                    nc = c + dc
+                    if 0 <= nr < 4 and 0 <= nc < 4 and board[nr][nc] in enemies:
+                        moves.append((r, c, nr, nc))
+            elif board[r][c] == king:
+                for dr in (-1, 0, 1):
+                    for dc in (-1, 0, 1):
+                        if dr == 0 and dc == 0: continue
+                        nr, nc = r + dr, c + dc
+                        if 0 <= nr < 4 and 0 <= nc < 4 and board[nr][nc] not in (("K","P") if is_white else ("k","p")):
+                            moves.append((r, c, nr, nc))
+    return moves
+ 
+states_minimax = 0
+def minimax(board, depth, is_max):
+    global states_minimax
+    states_minimax += 1
+    if depth == 0:
+        return evaluate(board), None
+    moves = get_moves(board, is_max)
+    if not moves:
+        return evaluate(board), None
+    best_move = None
+    best_val = float("-inf") if is_max else float("inf")
+    for r1, c1, r2, c2 in moves:
+        captured = board[r2][c2]
+        board[r2][c2], board[r1][c1] = board[r1][c1], "."
+        val, _ = minimax(board, depth - 1, not is_max)
+        board[r1][c1], board[r2][c2] = board[r2][c2], captured
+        if (is_max and val > best_val) or (not is_max and val < best_val):
+            best_val, best_move = val, (r1, c1, r2, c2)
+    return best_val, best_move
+ 
+chess_board = [
+    [".", "k", "p", "."],
+    [".", ".", "P", "."],
+    [".", "P", ".", "."],
+    ["K", ".", ".", "."]
+]
+score, move = minimax(chess_board, 4, True)
+print("Best Move:", move, "| Score:", score, "| States:", states_minimax)
