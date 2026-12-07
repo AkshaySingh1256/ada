@@ -1,0 +1,54 @@
+% Facts
+faculty(prof_sharma).   faculty(prof_iyer).
+course(ai).             course(data_mining).     course(neural_nets).
+teaches(prof_sharma, ai).
+teaches(prof_iyer, data_mining).
+teaches(prof_iyer, neural_nets).
+ 
+% Rule
+taught_by(Subject, Prof) :- teaches(Prof, Subject).
+parent(suresh, vikram).   parent(suresh, meena).
+parent(vikram, dev).      parent(meena, ananya).
+male(suresh).             male(vikram).
+ 
+grandparent(X, Z) :- parent(X, Y), parent(Y, Z).
+sibling(X, Y)     :- parent(P, X), parent(P, Y), X \= Y.
+cousin(X, Y)      :- parent(P1, X), parent(P2, Y), sibling(P1, P2).
+uncle(U, N)       :- male(U), sibling(U, P), parent(P, N).
+
+power(_, 0, 1).
+power(Base, Exp, Result) :-
+    Exp > 0,
+    E1 is Exp - 1,
+    power(Base, E1, R1),
+    Result is Base * R1.
+gcd(A, 0, A) :- A > 0.
+gcd(A, B, G) :-
+    B > 0,
+    Rem is A mod B,
+    gcd(B, Rem, G).
+reverse_list([], []).
+reverse_list([H|T], Rev) :-
+    reverse_list(T, RT),
+    append(RT, [H], Rev).
+ 
+max_list([X], X).
+max_list([H|T], Max) :-
+    max_list(T, TM),
+    (H > TM -> Max = H ; Max = TM).
+two_wheeler(ather_450x).   two_wheeler(activa_6g).
+electric(ather_450x).      petrol(activa_6g).
+ 
+eco_friendly(V) :- two_wheeler(V), electric(V).
+symptom(pc_lab1, no_internet).      symptom(pc_lab1, ping_timeout).
+symptom(pc_lab2, high_fan_noise).   symptom(pc_lab2, sudden_shutdown).
+ 
+diagnose(PC, dns_failure)     :- symptom(PC, no_internet), symptom(PC, ping_timeout).
+diagnose(PC, overheating_cpu) :- symptom(PC, high_fan_noise), symptom(PC, sudden_shutdown).
+% State: state(Jug5, Jug3)
+move(state(X, Y), state(5, Y)) :- X < 5.
+move(state(X, Y), state(X, 3)) :- Y < 3.
+move(state(X, Y), state(0, Y)) :- X > 0.
+move(state(X, Y), state(X, 0)) :- Y > 0.
+move(state(X, Y), state(X1, Y1)) :-
+    X > 0, Y < 3, T is min(X, 3 - Y), X1 is X - T, Y1 is Y + T.
