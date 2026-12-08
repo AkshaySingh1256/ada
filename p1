@@ -1,41 +1,46 @@
-import numpy as np
-import matplotlib.pyplot as plt
-import cv2
- 
-path = r"C:\Users\AkshaySingh\Downloads\cat.jpg"
-img = cv2.imread(path, 1)
- 
-plt.subplot(1, 4, 1)
-plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-plt.title("Original RGB")
- 
-blue, green, red = cv2.split(img)
-plt.subplot(1, 4, 2)
-plt.imshow(blue, cmap="gray")
-plt.title("Blue Channel")
- 
-plt.subplot(1, 4, 3)
-plt.imshow(green, cmap="gray")
-plt.title("Green Channel")
- 
-plt.subplot(1, 4, 4)
-plt.imshow(red, cmap="gray")
-plt.title("Red Channel")
- 
-plt.tight_layout()
-plt.show()
 
-merging color channel
-import numpy as np
-import matplotlib.pyplot as plt
-import cv2
- 
-path = r"garden_cat.jpg"
-img = cv2.imread(path)
-blue, green, red = cv2.split(img)
- 
-print("\nBlue, Green, Red Channel Merged Image")
-img_merge = cv2.merge([blue, green, red])
-img_rgb = cv2.cvtColor(img_merge, cv2.COLOR_BGR2RGB)
-plt.imshow(img_rgb)
-plt.show()
+import math
+
+# Parameters (from Practical 4)
+Z = 1.96      # 95% Confidence Level
+p = 0.50      # Conservative Estimated Proportion
+e = 0.05      # Margin of Error (±5%)
+N = 5000      # Finite Institutional Population
+r = 0.15      # Anticipated Non-Response Rate (15%)
+
+# 1. Cochran's Formula (Infinite Population)
+n0_exact = (Z**2 * p * (1 - p)) / (e**2)
+n0 = math.ceil(n0_exact)
+
+# 2. Finite Population Correction (FPC)
+n_adj_exact = n0_exact / (1 + ((n0_exact - 1) / N))
+n_adj = math.ceil(n_adj_exact)
+
+# 3. Non-Response Rate Adjustment (15%)
+n_final_inf = math.ceil(round(n0 / (1 - r), 6))
+n_final_finite = math.ceil(round(n_adj / (1 - r), 6))
+
+# Display Results
+print("=== PRACTICAL 4: SAMPLE SIZE CALCULATION OUTPUT ===")
+
+print(f"1. Cochran's Formula (Infinite Pop) : {n0_exact:.2f} -> {n0} respondents")
+
+print(f"2. Finite Population Correction    : {n_adj_exact:.2f} -> {n_adj} respondents (N = {N})")
+
+print(f"3. Non-Response Target (Infinite)  : {n0/(1-r):.2f} -> {n_final_inf} invitations")
+
+print(f"4. Non-Response Target (Finite)    : {n_adj/(1-r):.2f} -> {n_final_finite} invitations")
+
+
+# 4. Sensitivity Analysis (p = 0.50)
+print("\n=== SENSITIVITY ANALYSIS (p = 0.50) ===")
+
+print(f"{'Margin (e)':<12} {'90% (Z=1.645)':<16} {'95% (Z=1.960)':<16} {'99% (Z=2.576)':<16}")
+
+for err in [0.03, 0.04, 0.05, 0.06, 0.07]:
+
+    s90 = math.ceil((1.645**2 * 0.25) / (err**2))
+    s95 = math.ceil((1.960**2 * 0.25) / (err**2))
+    s99 = math.ceil((2.576**2 * 0.25) / (err**2))
+
+    print(f"{int(err*100)}%{' ':<9} {s90:<16} {s95:<16} {s99:<16}")
